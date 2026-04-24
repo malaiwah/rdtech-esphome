@@ -92,6 +92,11 @@ captive_portal:
 
 uart:
   id: mod_bus
+  # On ESP32-C3 the boot ROM uses UART0 on GPIO20/21 by default. ESPHome
+  # auto-assigns these pins to a free hardware UART instance, but the
+  # logger above MUST stay at baud_rate: 0 — if ESPHome picks UART0 for
+  # us (e.g. when pin-mapping changes across versions) the logger would
+  # otherwise contend for the same UART and corrupt Modbus framing.
   tx_pin: GPIO1
   rx_pin: GPIO3
   baud_rate: 115200
