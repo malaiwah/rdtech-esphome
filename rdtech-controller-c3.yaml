@@ -244,6 +244,11 @@ sensor:
     accuracy_decimals: 3
     filters:
       - multiply: 0.001
+      # Register is meaningless when not in battery mode (often holds stale or
+      # zero values). Publish NaN → HA shows "unavailable" instead of polluting
+      # long-term statistics.
+      - lambda: |-
+          return id(battery_mode).state ? x : NAN;
 
   - platform: modbus_controller
     modbus_controller_id: powersupply
@@ -258,6 +263,9 @@ sensor:
     accuracy_decimals: 3
     filters:
       - multiply: 0.001
+      # See note on "Battery charge" above — same gating rationale.
+      - lambda: |-
+          return id(battery_mode).state ? x : NAN;
 
   - platform: modbus_controller
     modbus_controller_id: powersupply
@@ -350,6 +358,7 @@ binary_sensor:
     filters:
       - invert:
   - platform: modbus_controller
+    id: battery_mode
     modbus_controller_id: powersupply
     address: 32
     name: "Battery mode"
