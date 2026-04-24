@@ -509,3 +509,19 @@ switch:
 button:
   - platform: safe_mode
     name: "Safe mode"
+  # Soft-reboot the ESP without power-cycling the PSU. Useful for
+  # applying a config change after OTA, or recovering a wedged Modbus
+  # link without power-cycling the supply. Note: this entity is exposed
+  # over the HA API, so it can't help if WiFi itself is dead — for that,
+  # use the WiFi reboot_timeout watchdog (default 15 min) or power-cycle.
+  - platform: restart
+    name: "Restart"
+    entity_category: diagnostic
+  # Wipes Wi-Fi creds, ESPHome preferences, and any restore_value
+  # globals (e.g. last_psu_time_sync). Recovers a unit moved between
+  # networks without serial access — captive portal comes up on the
+  # fallback hotspot after reset.
+  - platform: factory_reset
+    name: "Factory Reset"
+    entity_category: diagnostic
+    disabled_by_default: True
