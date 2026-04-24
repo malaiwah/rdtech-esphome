@@ -48,6 +48,11 @@ esphome:
   name: $device_name
   friendly_name: $device_friendly_name
   comment: $device_description
+  # IMPORTANT: with this set to false, every device flashed from this YAML
+  # without changing $device_name will collide on mDNS / hostname. If you
+  # are flashing more than one PSU, change device_name in the substitutions
+  # block above (e.g. "rd6006-controller-2"), or flip this to true to let
+  # ESPHome append a unique MAC-derived suffix.
   name_add_mac_suffix: false
   project:
     name: "wildekek.rd6006-controller"

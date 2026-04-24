@@ -31,6 +31,24 @@ This repo was based on a Python project by [Baldanos](https://github.com/Baldano
 	- Address to "1"
 	- Skip keys lock to "ON"
 
+### Flashing more than one PSU
+
+The default config sets `name_add_mac_suffix: false` and uses a fixed
+`device_name`. If you flash a second unit without editing the YAML, the
+two devices will collide on mDNS and Home Assistant will get confused.
+
+For each additional unit, change the substitutions at the top of the
+YAML before flashing:
+
+```yaml
+substitutions:
+  device_name: "rd6006-controller-2"
+  device_friendly_name: "RD 6006 #2"
+```
+
+Or flip `name_add_mac_suffix: true` if you don't care about the
+hostname being predictable.
+
 ## Features
 <img width="825" alt="image" src="https://github.com/wildekek/rdtech-esphome/assets/2332647/e5a712ff-85f0-40c0-9eed-f98f387a32b2">
 
