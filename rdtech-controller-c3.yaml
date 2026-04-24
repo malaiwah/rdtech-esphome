@@ -110,6 +110,38 @@ modbus_controller:
     setup_priority: -10
     update_interval: 5s
 
+# Heartbeat: Output Voltage's on_value (further down) bumps this on every
+# successful Modbus read. The interval block below decides whether the link
+# is alive based on the freshness of the heartbeat. Use the "Modbus Link"
+# binary_sensor as an availability source for downstream automations.
+#
+# Note: in the stock factory wiring the WiFi module sits on a header
+# directly inside the PSU — there is no cable that can come loose, so a
+# dropped Modbus link almost always means the PSU itself was switched
+# off. This sensor is most useful in non-stock setups: the dongle
+# bench-powered over an FTDI/CP2102 with flying leads to the PSU header,
+# or any custom enclosure that breaks the link out to a real cable.
+globals:
+  - id: last_modbus_heartbeat
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+
+interval:
+  - interval: 10s
+    then:
+      - lambda: |-
+          // Consider the link healthy if we got a Modbus response in the
+          // last 30s (~6× the controller's update_interval). Tune up if you
+          // raise update_interval significantly. The 0-check treats a
+          // freshly-booted device as DOWN until the first read lands —
+          // otherwise millis()-0 is small and we'd spuriously report UP.
+          const uint32_t hb = id(last_modbus_heartbeat);
+          const bool ok = (hb != 0) && (millis() - hb) < 30000;
+          // Publish unconditionally so HA gets a defined initial state
+          // within 10s of boot instead of "unknown" until first transition.
+          id(modbus_link).publish_state(ok);
+
 time:
   # Get the time from HA, so we can use it for uptime
   - platform: homeassistant
@@ -191,6 +223,12 @@ sensor:
     accuracy_decimals: ${${model}_voltage_accuracy}
     filters:
       - multiply: ${${model}_voltage_multiplier}
+    on_value:
+      then:
+        # Heartbeat for the Modbus link health monitor; see the interval:
+        # block near the top of this file.
+        - lambda: |-
+            id(last_modbus_heartbeat) = millis();
 
   - platform: modbus_controller
     modbus_controller_id: powersupply
@@ -339,6 +377,15 @@ text_sensor:
         - 60181 -> RD6018
 
 binary_sensor:
+  # Connectivity sensor for the TTL Modbus link to the PSU MCU. Goes OFF
+  # when no successful read has been seen for >30s. Use it as an
+  # availability source for HA template entities that depend on PSU data.
+  - platform: template
+    id: modbus_link
+    name: "Modbus Link"
+    entity_category: diagnostic
+    device_class: connectivity
+
   - platform: modbus_controller
     modbus_controller_id: powersupply
     name: "Keypad lock"
