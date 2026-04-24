@@ -22,8 +22,10 @@ This repo was based on a Python project by [Baldanos](https://github.com/Baldano
 
 ## How to:
 - Flash your device with the [UniSoft firmware](https://github.com/wildekek/rdtech-firmware-unisoft)
+- Copy `secrets.yaml.example` to `secrets.yaml` and fill in WiFi
+  credentials, OTA password, and HA API key. See the comments in that
+  file for details on each value.
 - Create a new ESPHome device and load this [configuration](/rdtech-powersupply.yaml)
-- Update your WiFi credentials in ESPHome
 - [Flash the Riden WiFi module with ESPHome](https://esphome.io/guides/physical_device_connection.html)
 - Set the right settings in the Riden power supply:
 	- UART Interface to "TTL+EN"
